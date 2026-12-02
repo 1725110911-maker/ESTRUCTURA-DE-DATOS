@@ -1,4 +1,4 @@
-Una Empresa dedicada a la comercializaxion de productos tecnológicos necesita desarrollar un sistema
+Una Empresa dedicada a la comercializacion de productos tecnológicos necesita desarrollar un sistema
 que permita administrar su catalogo de productos.
 
 Actualmente la empresa utiliza una estructura secuencial para almacenar la información, lo que dificulta realizar buquedas, incersiones y eliminaciones cuando el numero de productos aumenta.

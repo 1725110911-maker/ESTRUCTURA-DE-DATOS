@@ -1,1 +1,163 @@
-<h1>Hola</h1>
+$def with (datos, mensaje, tipo_mensaje)
+
+$if mensaje:
+    <div class="alerta alerta-$tipo_mensaje">
+        $mensaje
+    </div>
+
+<div class="grid-superior">
+    <!-- 1. INSERCION EN EL ABB -->
+    <section class="card">
+        <h2>Registrar Producto (Insertar Nodo)</h2>
+        <form method="POST" action="/">
+            <input type="hidden" name="accion" value="insertar">
+            <input type="hidden" name="recorrido" value="$datos['recorrido']">
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="codigo">Codigo (Llave ABB)</label>
+                    <input type="number" id="codigo" name="codigo" min="1" placeholder="Ej. 50" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="categoria">Categoria</label>
+                    <select id="categoria" name="categoria">
+                        <option value="Computo y Laptops">Computo y Laptops</option>
+                        <option value="Perifericos">Perifericos</option>
+                        <option value="Componentes">Componentes</option>
+                        <option value="Redes y Conectividad">Redes y Conectividad</option>
+                        <option value="Accesorios">Accesorios</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="nombre">Nombre del producto</label>
+                <input type="text" id="nombre" name="nombre" placeholder="Ej. Teclado Mecanico RGB" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="precio">Precio ($$)</label>
+                    <input type="number" id="precio" name="precio" step="0.01" min="0.01" placeholder="Ej. 850.00" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="stock">Stock disponible</label>
+                    <input type="number" id="stock" name="stock" min="0" value="10" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Insertar Producto en Arbol</button>
+        </form>
+    </section>
+
+    <!-- 2 y 3. BUSQUEDA, ELIMINACION Y ESTADO DEL ARBOL -->
+    <section class="card">
+        <h2>Busqueda y Eliminacion por Codigo</h2>
+
+        <!-- BUSCAR NODO -->
+        <form method="POST" action="/" class="form-inline">
+            <input type="hidden" name="accion" value="buscar">
+            <input type="hidden" name="recorrido" value="$datos['recorrido']">
+            <input type="number" name="codigo" min="1" placeholder="Codigo a buscar..." required>
+            <button type="submit" class="btn btn-info btn-small">Buscar</button>
+        </form>
+
+        <!-- ELIMINAR NODO -->
+        <form method="POST" action="/" class="form-inline">
+            <input type="hidden" name="accion" value="eliminar">
+            <input type="hidden" name="recorrido" value="$datos['recorrido']">
+            <input type="number" name="codigo" min="1" placeholder="Codigo a eliminar..." required>
+            <button type="submit" class="btn btn-danger btn-small">Eliminar</button>
+        </form>
+
+        <!-- RESULTADO DE BUSQUEDA -->
+        $if datos['producto_buscado']:
+            <div class="resultado-busqueda">
+                <span class="tag-encontrado">Producto Encontrado</span>
+                <h3>#$datos['producto_buscado']['codigo'] - $datos['producto_buscado']['nombre']</h3>
+                <p><strong>Categoria:</strong> $datos['producto_buscado']['categoria']</p>
+                <p><strong>Precio:</strong> $$$datos['producto_buscado']['precio'] | <strong>Stock:</strong> $datos['producto_buscado']['stock'] unidades</p>
+            </div>
+
+        <!-- RESUMEN ESTRUCTURAL DEL ABB -->
+        <div class="stats-grid">
+            <div class="stat-box">
+                <span class="stat-num">$datos['total']</span>
+                <span class="stat-label">Nodos en el Arbol</span>
+            </div>
+            <div class="stat-box">
+                $if datos['raiz']:
+                    <span class="stat-num">#$datos['raiz']['codigo']</span>
+                    <span class="stat-label">Raiz ($datos['raiz']['nombre'])</span>
+                $else:
+                    <span class="stat-num">Vacio</span>
+                    <span class="stat-label">Nodo Raiz</span>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- 4. RECORRIDOS DEL ARBOL -->
+<section class="card border-abb">
+    <div class="recorridos-header">
+        <div>
+            <h2>$datos['titulo_recorrido']</h2>
+            <small class="subtitulo">Selecciona el tipo de recorrido para inspeccionar el arbol</small>
+        </div>
+
+        <div class="tabs-recorrido">
+            $if datos['recorrido'] == 'inorden':
+                <a href="/?recorrido=inorden" class="tab active">In-Orden</a>
+            $else:
+                <a href="/?recorrido=inorden" class="tab">In-Orden</a>
+
+            $if datos['recorrido'] == 'preorden':
+                <a href="/?recorrido=preorden" class="tab active">Pre-Orden</a>
+            $else:
+                <a href="/?recorrido=preorden" class="tab">Pre-Orden</a>
+
+            $if datos['recorrido'] == 'postorden':
+                <a href="/?recorrido=postorden" class="tab active">Post-Orden</a>
+            $else:
+                <a href="/?recorrido=postorden" class="tab">Post-Orden</a>
+        </div>
+    </div>
+
+    $if datos['total'] == 0:
+        <p class="texto-vacio">El arbol binario de busqueda esta vacio. Registra un producto arriba para crear el nodo raiz.</p>
+    $else:
+        <table>
+            <thead>
+                <tr>
+                    <th>Orden Recorrido</th>
+                    <th>Codigo</th>
+                    <th>Producto</th>
+                    <th>Categoria</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th>Accion</th>
+                </tr>
+            </thead>
+            <tbody>
+                $for idx, prod in enumerate(datos['productos'], start=1):
+                    <tr>
+                        <td>$idx</td>
+                        <td><strong>#$prod['codigo']</strong></td>
+                        <td>$prod['nombre']</td>
+                        <td>$prod['categoria']</td>
+                        <td>$$$prod['precio']</td>
+                        <td>$prod['stock']</td>
+                        <td>
+                            <form method="POST" action="/">
+                                <input type="hidden" name="accion" value="eliminar">
+                                <input type="hidden" name="recorrido" value="$datos['recorrido']">
+                                <input type="hidden" name="codigo" value="$prod['codigo']">
+                                <button type="submit" class="btn-mini-delete">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+            </tbody>
+        </table>
+</section>
